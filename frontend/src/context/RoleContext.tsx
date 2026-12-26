@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { api, setDemoApiHeaders, setUnauthorizedHandler } from '@/services/api';
+import { api, setAuthToken, setDemoApiHeaders, setUnauthorizedHandler } from '@/services/api';
 import { UserRole } from '@/types';
 
 export interface ActivePersona {
@@ -92,6 +92,7 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
 
   const clearSession = useCallback(() => {
     setPersona(null);
+    setAuthToken(null);
     setDemoApiHeaders(null, null);
   }, []);
 
@@ -122,9 +123,11 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
   const login = async (email: string, password: string): Promise<ActivePersona> => {
     const res = await api.post('/auth/login', { email, password });
     const user = res.data?.data?.user;
+    const token = res.data?.data?.token;
     if (!isValidAuthUser(user)) {
       throw new Error('Unexpected login response from server. Please check API deployment configuration.');
     }
+    setAuthToken(typeof token === 'string' && token ? token : null);
     const p = toPersona(user);
     setPersona(p);
     setDemoApiHeaders(p.role, p.userId);

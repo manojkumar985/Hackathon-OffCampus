@@ -135,7 +135,7 @@ router.post(
       const safeUser = await loadSafeUser(user.id);
       const token = signSessionToken({ sub: user.id, role: user.role, email: user.email });
       setSessionCookie(res, token);
-      return sendSuccess(res, { user: safeUser }, { message: `Welcome back, ${user.fullName}!` });
+      return sendSuccess(res, { user: safeUser, token }, { message: `Welcome back, ${user.fullName}!` });
     }
 
     const user = await prisma.user.findUnique({
@@ -166,7 +166,7 @@ router.post(
     const token = signSessionToken({ sub: user.id, role: user.role, email: user.email });
     setSessionCookie(res, token);
 
-    return sendSuccess(res, { user: safeUser }, { message: `Welcome back, ${user.fullName}!` });
+    return sendSuccess(res, { user: safeUser, token }, { message: `Welcome back, ${user.fullName}!` });
   })
 );
 

@@ -44,6 +44,40 @@ api.interceptors.response.use(
   }
 );
 
+const SESSION_TOKEN_KEY = 'campus360_session_token';
+
+function readStoredToken(): string | null {
+  try {
+    return window.sessionStorage.getItem(SESSION_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setAuthToken(token: string | null) {
+  try {
+    if (token) {
+      window.sessionStorage.setItem(SESSION_TOKEN_KEY, token);
+      api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+    } else {
+      window.sessionStorage.removeItem(SESSION_TOKEN_KEY);
+      delete api.defaults.headers.common['Authorization'];
+    }
+  } catch {
+    if (token) {
+      api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+    } else {
+      delete api.defaults.headers.common['Authorization'];
+    }
+  }
+}
+
+// Restore bearer token fallback across page reloads (for cross-site hosts that block third-party cookies)
+const initialToken = typeof window !== 'undefined' ? readStoredToken() : null;
+if (initialToken) {
+  api.defaults.headers.common['Authorization'] = `Bearer ${initialToken}`;
+}
+
 export function setDemoApiHeaders(role?: string | null, userId?: string | null) {
   if (role) {
     api.defaults.headers.common['x-demo-role'] = role;
