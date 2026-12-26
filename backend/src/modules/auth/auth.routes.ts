@@ -92,13 +92,20 @@ async function recordAccountAudit(
   }
 }
 
+function getSessionCookieOptions() {
+  const isSecure = env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
+  return {
+    httpOnly: true,
+    sameSite: (isSecure ? 'none' : 'lax') as 'none' | 'lax',
+    secure: isSecure,
+    path: '/',
+  };
+}
+
 function setSessionCookie(res: Response, token: string) {
   res.cookie(SESSION_COOKIE_NAME, token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: env.NODE_ENV === 'production' || Boolean(process.env.VERCEL),
+    ...getSessionCookieOptions(),
     maxAge: SESSION_TTL_MS,
-    path: '/',
   });
 }
 
@@ -165,12 +172,7 @@ router.post(
 
 // POST /api/auth/logout
 router.post('/logout', (_req: Request, res: Response) => {
-  res.clearCookie(SESSION_COOKIE_NAME, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: env.NODE_ENV === 'production' || Boolean(process.env.VERCEL),
-    path: '/',
-  });
+  res.clearCookie(SESSION_COOKIE_NAME, getSessionCookieOptions());
   return sendSuccess(res, null, { message: 'Logged out successfully.' });
 });
 
